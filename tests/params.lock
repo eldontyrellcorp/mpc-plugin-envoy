@@ -1,0 +1,148 @@
+# index, name: Envoy's parameters (tests/check_params.py)
+0	LFO1 Rate
+1	LFO1 Wave
+2	LFO1 Depth
+3	LFO1 Dest
+4	LFO1 Sync
+5	KB Reset
+6	OSC1 Octave
+7	Tune
+8	Sub Wave
+9	OSC1 Wave
+10	OSC2 Octave
+11	OSC2 Freq
+12	Mod Amount
+13	OSC2 Wave
+14	Sync 1>2
+15	Mod Dest
+16	OSC1 Level
+17	Sub Level
+18	OSC2 Level
+19	Noise Level
+20	FB/Ext In
+21	OSC2>Cutoff
+22	Cutoff
+23	EG Amount
+24	Resonance
+25	KB Tracking
+26	Filter Mode
+27	Res Bass
+28	F Env Attack
+29	F Env Decay
+30	F Env Sustain
+31	F Env Release
+32	A Env Attack
+33	A Env Decay
+34	A Env Sustain
+35	A Env Release
+36	Multi-Trig
+37	F Env Vel
+38	F Env Loop
+39	A Env Vel
+40	A Env Loop
+41	Volume
+42	Glide
+43	LFO2 Rate
+44	LFO2 Pitch
+45	LFO2 Cutoff
+46	LFO2 Amp
+47	KB Octave
+48	Hold
+49	Tempo
+50	Play
+51	Direction
+52	Record
+53	Page
+54	Arp Pattern
+55	Arp Octave
+56	Gate Length
+57	Note Prob
+58	Gate Prob
+59	Seq Length
+60	Swing
+61	Clock Div
+62	LFO1 Fade
+63	Asg LFO1 Dest
+64	Asg LFO1 Amt
+65	Asg KB Dest
+66	Asg KB Amt
+67	Asg F Env Dest
+68	Asg F Env Amt
+69	Asg A Env Dest
+70	Asg A Env Amt
+71	Asg KB S+H Dest
+72	Asg KB S+H Amt
+73	Asg Velocity Dest
+74	Asg Velocity Amt
+75	Asg Aftertouch Dest
+76	Asg Aftertouch Amt
+77	Asg Expression Dest
+78	Asg Expression Amt
+79	Bend Up
+80	Bend Down
+81	Glide Type
+82	Legato Glide
+83	LFO1 Range
+84	F Env Reset
+85	A Env Reset
+86	Arp Rest/Skip
+87	Seq Mode
+88	Note Priority
+89	Clock Source
+90	Arp Step 1
+91	Arp Step 2
+92	Arp Step 3
+93	Arp Step 4
+94	Arp Step 5
+95	Arp Step 6
+96	Arp Step 7
+97	Arp Step 8
+98	Arp Step 9
+99	Arp Step 10
+100	Arp Step 11
+101	Arp Step 12
+102	Arp Step 13
+103	Arp Step 14
+104	Arp Step 15
+105	Arp Step 16
+106	Step 1
+107	Step 2
+108	Step 3
+109	Step 4
+110	Step 5
+111	Step 6
+112	Step 7
+113	Step 8
+114	Step 9
+115	Step 10
+116	Step 11
+117	Step 12
+118	Step 13
+119	Step 14
+120	Step 15
+121	Step 16
+122	Seq Rest
+123	Seq Tie
+124	LFO1 Light
+125	LFO2 Light
+126	Beat Light
+127	Step Now
+128	Program
+129	Program View
+130	FX1 Type
+131	FX1 Mix
+132	FX1 Param 1
+133	FX1 Param 2
+134	FX2 Type
+135	FX2 Mix
+136	FX2 Param 1
+137	FX2 Param 2
+138	FX3 Type
+139	FX3 Mix
+140	FX3 Param 1
+141	FX3 Param 2
+142	FX4 Type
+143	FX4 Mix
+144	FX4 Param 1
+145	FX4 Param 2
+146	FX Routing

@@ -1,0 +1,17 @@
+{
+  "name": "Envoy",
+  "manufacturer": "Stephane Schmitz",
+  "version": "1.0.0",
+  "format": "vst2",
+  "kind": "instrument",
+  "uid": "SkEN",
+  "numInputs": 0,
+  "numOutputs": 2,
+  "category": "Synth",
+  "file32": "VST/envoy-arm32.so",
+  "file64": "VST/envoy-arm64.so",
+  "description": "Envoy: a monophonic analogue-style synthesizer. Two oscillators whose WAVESHAPE folds a triangle, morphs to a saw and a square and narrows a pulse, a sub oscillator, noise, mixer feedback, a transistor ladder filter (4-pole and 2-pole low-pass, band-pass, high-pass, RES BASS), two loopable envelopes, two LFOs, glide, eight modulation assignments, an arpeggiator and a 64-step sequencer on the MPC's tempo, and four effect slots with 38 types. 102 programs: basses, leads, arpeggios and sequences, orchestral, keys, pads, mallets, sweeps, drones, percussion and effects, 38 of them matched to recordings of the hardware's factory sounds.",
+  "author": "Stephane Schmitz",
+  "url": "https://github.com/eldontyrellcorp/mpc-plugin-envoy",
+  "license": "GPL-3.0-only"
+}
