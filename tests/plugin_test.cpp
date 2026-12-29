@@ -966,6 +966,18 @@ int main(int argc, char** argv)
         check(cost < 0.05, fmt("the cost with feedback and an amp: %.2f %%", cost * 100));
     }
 
+    // ---------------------------------------------------------------- MIDI CC
+    {
+        Plug p;
+        p.render({{0.0, 0xB0, 2, 127}, {0.0, 0xB0, 3, 0}}, 0.05);
+        check(std::fabs(p.get(p.find("FX2 Param 2")) - 1.0) < 0.01 && std::fabs(p.get(p.find("Tune"))) < 0.01,
+              "CC 2 / CC 3 move FX2 Param 2 and Tune");
+        p.render({{0.0, 0xB0, 2, 64}}, 0.05);
+        check(std::fabs(p.get(p.find("FX2 Param 2")) - 64.0 / 127.0) < 0.01, "CC 2 at 64 is half");
+        p.render({{0.0, 0xB0, 15, 127}}, 0.05);
+        check(std::fabs(p.get(p.find("OSC1 Octave")) - 1.0) < 0.01, "CC 15 at 127 puts the switch OSC1 Octave on its last position");
+    }
+
     std::printf(fails ? "%d FAILED\n" : "ALL PASSED (0 failures)\n", fails);
     return fails ? 1 : 0;
 }

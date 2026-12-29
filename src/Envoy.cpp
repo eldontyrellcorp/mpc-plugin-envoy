@@ -781,6 +781,7 @@ public:
             if (i != kProgramView) setNormalised(i, param(i).toNormalised(programValues_[0][(size_t)i]));
         for (int i = 0; i < kSeqSteps; ++i) seq_[(size_t)i].store(programSeqs_[0][(size_t)i]);
         viewDirty_.store(true);
+        buildCcMap();
         built_ = true;
         trace_.start([this](int i) { return i >= 0 && i < numParams() ? param(i).name : std::string(); });
     }
@@ -809,7 +810,7 @@ public:
         if (getInt(kRestBtn) == 1) { engine_.recordRest(); mirror(kRestBtn, 0.0f, true); }
         if (getInt(kTieBtn) == 1) { engine_.recordTie(); mirror(kTieBtn, 0.0f, true); }
 
-        const Settings st = settings();
+        Settings st = settings();
         Transport t = transport(ctx);
         engine_.setup(st, t);
         engine_.setupFx(n);
@@ -821,6 +822,7 @@ public:
         for (int e = 0; e <= ctx.numMidiEvents; ++e)
         {
             const int at = e < ctx.numMidiEvents ? mpc::clamp(ctx.midi[e].sampleOffset, pos, n) : n;
+            if (ccMoved_) { ccMoved_ = false; st = settings(); }   // (a CC moved a control)
             if (at > pos) engine_.render(outL + pos, (outR ? outR : scratch_.data()) + pos, at - pos, ppq0 + t.ppqPerSample * pos);
             pos = at;
             if (e < ctx.numMidiEvents) midi(ctx.midi[e]);
@@ -933,7 +935,7 @@ public:
     void parameterChanged(int index, float /*plain*/) override
     {
         if (!built_ || index < 0 || index >= kNumParams || index == kProgramView || (index >= kLfo1Light && index <= kStepNow)) return;
-        const bool own = mirroring_.load(std::memory_order_relaxed) > 0;
+        const bool own = mirroring_.load(std::memory_order_relaxed) > 0 && !ccSet_;
         trace_.add(own ? mttrace::OwnSet : mttrace::HostSet, index, getNormalised(index), inAudio_);
         if (own) return;
         mirroring_.fetch_add(1, std::memory_order_relaxed);
@@ -1008,7 +1010,7 @@ private:
         info.name = "Envoy";
         info.vendor = "Stephane Schmitz";                  // = plugin.json "manufacturer"
         info.uniqueId = MPC_FOURCC('S', 'k', 'E', 'N');    // = plugin.json "uid"
-        info.version = 1000;
+        info.version = 1100;
         info.isInstrument = true;
         info.numInputs = 0;
         info.numOutputs = 2;
@@ -1107,8 +1109,113 @@ private:
         return q;
     }
 
+    // MIDI CC -> control, by the control's name (README: "MIDI controllers"). The standard "sound controller" numbers
+    // where one fits, the rest on numbers the MIDI spec leaves undefined or general purpose. CCs the plugin handles
+    // itself (mod wheel, sustain, expression ...) are not in the map. Keep README.md's table in step.
+    struct CcMap { int cc; const char* name; };
+    static const CcMap* ccMap(int& n)
+    {
+        static const CcMap map[] = {
+            {2, "FX2 Param 2"},
+            {3, "Tune"},
+            {4, "FX3 Param 1"},
+            {5, "Glide"},
+            {7, "Volume"},
+            {8, "FX3 Param 2"},
+            {9, "OSC1 Wave"},
+            {10, "FX4 Param 1"},
+            {12, "FX4 Param 2"},
+            {14, "Sub Wave"},
+            {15, "OSC1 Octave"},
+            {16, "OSC2 Octave"},
+            {17, "OSC2 Freq"},
+            {18, "OSC2 Wave"},
+            {19, "Mod Amount"},
+            {20, "Mod Dest"},
+            {21, "Sync 1>2"},
+            {22, "OSC1 Level"},
+            {23, "Sub Level"},
+            {24, "OSC2 Level"},
+            {25, "Noise Level"},
+            {26, "FB/Ext In"},
+            {27, "OSC2>Cutoff"},
+            {28, "EG Amount"},
+            {29, "KB Tracking"},
+            {30, "Filter Mode"},
+            {31, "Res Bass"},
+            {71, "Resonance"},
+            {72, "A Env Release"},
+            {73, "A Env Attack"},
+            {74, "Cutoff"},
+            {75, "A Env Decay"},
+            {76, "LFO1 Rate"},
+            {77, "LFO1 Depth"},
+            {80, "F Env Attack"},
+            {81, "F Env Decay"},
+            {82, "F Env Sustain"},
+            {83, "F Env Release"},
+            {85, "A Env Sustain"},
+            {86, "LFO1 Wave"},
+            {87, "LFO1 Dest"},
+            {89, "LFO1 Sync"},
+            {90, "LFO1 Fade"},
+            {91, "FX1 Mix"},
+            {92, "FX2 Mix"},
+            {93, "FX3 Mix"},
+            {95, "FX4 Mix"},
+            {102, "LFO2 Rate"},
+            {103, "LFO2 Pitch"},
+            {104, "LFO2 Cutoff"},
+            {105, "LFO2 Amp"},
+            {106, "Bend Up"},
+            {107, "Bend Down"},
+            {108, "Glide Type"},
+            {109, "Legato Glide"},
+            {110, "KB Octave"},
+            {111, "Hold"},
+            {112, "Tempo"},
+            {113, "Gate Length"},
+            {114, "Note Prob"},
+            {115, "Gate Prob"},
+            {116, "Swing"},
+            {117, "FX1 Param 1"},
+            {118, "FX1 Param 2"},
+            {119, "FX2 Param 1"}
+        };
+        n = (int)(sizeof(map) / sizeof(map[0]));
+        return map;
+    }
+    void buildCcMap()
+    {
+        ccParam_.fill(-1);
+        int n = 0;
+        const CcMap* map = ccMap(n);
+        for (int k = 0; k < n; ++k)
+        {
+            for (int i = 0; i < numParams(); ++i)
+                if (param(i).name == map[k].name) { ccParam_[(size_t)map[k].cc] = (short)i; break; }
+            if (ccParam_[(size_t)map[k].cc] < 0) std::fprintf(stderr, "CC %d: no parameter \"%s\"\n", map[k].cc, map[k].name);
+        }
+    }
+
+    // A controller moves its control (and the host's screen with it); a switch takes its position from an equal part
+    // of 0..127. True if one moved.
+    bool controlChange(int cc, int value)
+    {
+        if (cc < 0 || cc > 127 || ccParam_[(size_t)cc] < 0) return false;
+        const int i = ccParam_[(size_t)cc], steps = stepsOf(i);
+        const float x = (float)mpc::clamp(value, 0, 127) / 127.0f;
+        ccSet_ = true;                       // parameterChanged() treats it as a change from the host: switches snap, readouts follow
+        setNormalised(i, steps >= 2 ? (float)zone(x, steps) / (float)(steps - 1) : x);
+        ccSet_ = false;
+        notify(i);
+        ccMoved_ = true;
+        return true;
+    }
+
     void midi(const mpc::MidiEvent& m)
     {
+        if (m.isController() && controlChange(m.controller(), m.controllerValue())) return;
         if (m.isNoteOn()) engine_.noteOn(m.note(), (float)m.velocity() / 127.0f);
         else if (m.isNoteOff()) engine_.noteOff(m.note());
         else if (m.isPitchBend()) engine_.setBend((float)m.pitchBend() / 8192.0f);
@@ -1181,6 +1288,8 @@ private:
     int sinceLight_ = 0;
     std::atomic<bool> viewDirty_{false}, recStart_{false}, recStop_{false};
     std::atomic<int> mirroring_{0};
+    std::array<short, 128> ccParam_{};
+    bool ccMoved_ = false, ccSet_ = false;                 // a CC moved a control: the block's settings are read again
     std::array<std::atomic<uint32_t>, (kNumParams + 31) / 32> notify_{};
     mttrace::Trace trace_;
 };

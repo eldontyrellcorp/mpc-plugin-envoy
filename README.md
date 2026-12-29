@@ -150,6 +150,51 @@ The source has a comment after each, with the recording's segment and how far ap
 - of 47 sounds tried, the 9 furthest from the recording were left out (most of them percussion and effects).
 
 
+## MIDI controllers
+
+Envoy answers MIDI CC messages: the control moves on screen and in the sound, and the MPC's parameter display follows. A
+switch takes its position from an equal part of 0 to 127. Where the MIDI specification has a standard number for the
+job, Envoy uses it (5 glide, 7 volume, 71 resonance, 74 cutoff, 73/75/72 amp envelope attack/decay/release, 76 and 77 LFO 1 rate and depth, 91, 92, 93 and 95 the four effect mixes); the other controls sit on numbers it leaves undefined or general purpose.
+
+| CC | Control | | CC | Control |
+|---|---|---|---|---|
+| 2 | FX2 Param 2 | | 77 | LFO1 Depth |
+| 3 | Tune | | 80 | F Env Attack |
+| 4 | FX3 Param 1 | | 81 | F Env Decay |
+| 5 | Glide | | 82 | F Env Sustain |
+| 7 | Volume | | 83 | F Env Release |
+| 8 | FX3 Param 2 | | 85 | A Env Sustain |
+| 9 | OSC1 Wave | | 86 | LFO1 Wave (switch) |
+| 10 | FX4 Param 1 | | 87 | LFO1 Dest (switch) |
+| 12 | FX4 Param 2 | | 89 | LFO1 Sync (switch) |
+| 14 | Sub Wave | | 90 | LFO1 Fade |
+| 15 | OSC1 Octave (switch) | | 91 | FX1 Mix |
+| 16 | OSC2 Octave (switch) | | 92 | FX2 Mix |
+| 17 | OSC2 Freq | | 93 | FX3 Mix |
+| 18 | OSC2 Wave | | 95 | FX4 Mix |
+| 19 | Mod Amount | | 102 | LFO2 Rate |
+| 20 | Mod Dest (switch) | | 103 | LFO2 Pitch (switch) |
+| 21 | Sync 1>2 (switch) | | 104 | LFO2 Cutoff (switch) |
+| 22 | OSC1 Level | | 105 | LFO2 Amp (switch) |
+| 23 | Sub Level | | 106 | Bend Up |
+| 24 | OSC2 Level | | 107 | Bend Down |
+| 25 | Noise Level | | 108 | Glide Type (switch) |
+| 26 | FB/Ext In | | 109 | Legato Glide (switch) |
+| 27 | OSC2>Cutoff | | 110 | KB Octave |
+| 28 | EG Amount | | 111 | Hold (switch) |
+| 29 | KB Tracking (switch) | | 112 | Tempo |
+| 30 | Filter Mode (switch) | | 113 | Gate Length |
+| 31 | Res Bass (switch) | | 114 | Note Prob |
+| 71 | Resonance | | 115 | Gate Prob |
+| 72 | A Env Release | | 116 | Swing (switch) |
+| 73 | A Env Attack | | 117 | FX1 Param 1 |
+| 74 | Cutoff | | 118 | FX1 Param 2 |
+| 75 | A Env Decay | | 119 | FX2 Param 1 |
+| 76 | LFO1 Rate | | | |
+
+Also, as before: the mod wheel (CC 1), expression (CC 11), sustain (CC 64), pitch bend, aftertouch, program change and all notes off. Controls not in the table (the program, the patch bay's sources and destinations, the effects' types, the
+sequencer's buttons) are for the MPC's own automation.
+
 ## Differences from the hardware
 
 - The MPC is the clock: TEMPO is used only when SEQ/ARP CLOCK is TEMPO.
@@ -174,6 +219,15 @@ sh tests/run.sh             # every program, tuning, aliasing, the ladder, the e
 - `tools/make_skin.py` draws the pages.
 - `tests/params.lock` keeps the parameters' numbers: new parameters go at the end.
 - `build/tests/plugin_test build/native/envoy.so --levels > src/program_levels.h` levels the programs again.
+
+## Changes
+
+**1.1.0**
+- MIDI CC control: 65 controllers move the panel's knobs and switches, with the standard numbers where the MIDI specification has one. The screen and the MPC's parameter display follow. See "MIDI controllers".
+- A CC that arrives in the middle of an audio buffer takes effect at once, not at the next buffer.
+- The parameters are unchanged (same numbers): projects saved with earlier versions load as they were.
+
+Earlier versions: see the GitHub releases.
 
 ## Licence
 
